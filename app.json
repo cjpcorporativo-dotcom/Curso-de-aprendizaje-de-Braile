@@ -1,18 +1,22 @@
 {
   "expo": {
-    "name": "braille-app",
-    "slug": "braille-app",
+    "name": "Braille Universal",
+    "slug": "braille-universal",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "description": "Aprende braille en español (ONCE / CONADIS) paso a paso: mundos, cajetín interactivo, teclado Perkins, traductor y diccionario accesibles.",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "brailleapp",
+    "scheme": "brailleuniversal",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0B3D91",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "bundleIdentifier": "com.brailleuniversal.app"
     },
     "android": {
+      "package": "com.brailleuniversal.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B3D91",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -20,19 +24,26 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "static",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Braille Universal",
+      "shortName": "Braille",
+      "lang": "es",
+      "themeColor": "#0B3D91",
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0B3D91",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

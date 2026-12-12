@@ -41,3 +41,13 @@ example
 # generated native folders
 /ios
 /android
+
+.env
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Playwright
+e2e/screenshots/
+test-results/
