@@ -102,7 +102,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     if (error || !data || !data.is_active) {
       await sb.auth.signOut();
-      setBlocked(NOT_AUTHORIZED_MSG);
+      setBlocked(
+        error
+          ? `No se pudo verificar tu autorización (${error.message}). Pide a la persona administradora que revise la base de datos.`
+          : NOT_AUTHORIZED_MSG,
+      );
       setSession(null);
       setProfile(null);
       setStatus('signed-out');

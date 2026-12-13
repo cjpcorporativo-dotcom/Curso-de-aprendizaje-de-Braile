@@ -285,6 +285,15 @@ drop policy if exists "files_admin_read" on public.user_files;
 create policy "files_admin_read" on public.user_files
   for select to authenticated using (public.is_admin());
 
+-- Permisos de tabla explícitos: los proyectos nuevos de Supabase ya no los
+-- conceden automáticamente al rol authenticated. RLS sigue filtrando las filas.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on
+  public.authorized_users, public.quota_rules, public.user_progress, public.user_files
+  to authenticated;
+grant select on public.usage_logs to authenticated;
+grant usage on all sequences in schema public to authenticated;
+
 -- Los usuarios no pueden escribir usage_logs directamente.
 revoke insert, update, delete on public.usage_logs from anon, authenticated;
 
