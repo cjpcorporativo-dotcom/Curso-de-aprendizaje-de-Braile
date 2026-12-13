@@ -59,7 +59,24 @@ function translateAuthError(message: string): string {
     return NOT_AUTHORIZED_MSG;
   if (m.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.';
   if (m.includes('rate limit')) return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+  const wait = /after (\d+) seconds?/.exec(m);
+  if (m.includes('security purposes') && wait)
+    return `Por seguridad, espera ${wait[1]} segundos antes de pedir otro enlace. Revisa tu correo: el primero ya fue enviado.`;
+  if (m.includes('otp_expired') || m.includes('expired') || m.includes('invalid'))
+    return 'El enlace de acceso caducó o ya se usó. Pide uno nuevo y abre solo el correo más reciente.';
+  if (m.includes('access_denied')) return 'No se pudo completar el acceso con ese enlace. Pide uno nuevo.';
   return message;
+}
+
+/** Lee un error devuelto por Supabase en la URL (#error=... o ?error=...) tras abrir un enlace del correo. */
+function readUrlAuthError(): string | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const query = new URLSearchParams(window.location.search);
+  const code = params.get('error_code') ?? query.get('error_code') ?? params.get('error') ?? query.get('error');
+  if (!code) return null;
+  const desc = params.get('error_description') ?? query.get('error_description') ?? '';
+  return translateAuthError(`${code} ${desc}`);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -101,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (Platform.OS === 'web' && typeof window === 'undefined') return; // render estático
     let unsub: (() => void) | undefined;
     (async () => {
+      const urlError = readUrlAuthError();
       const demo = await kv.get<boolean>(KEYS.demoSession, false);
       const sb = getSupabase();
       if (!sb) {
@@ -111,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const { data } = await sb.auth.getSession();
       await validate(data.session);
+      if (urlError && !data.session) setBlocked(urlError);
       const { data: sub } = sb.auth.onAuthStateChange((event, s) => {
         if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
           // diferido: no llamar a Supabase dentro del callback de auth
